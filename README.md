@@ -2,7 +2,7 @@
 
 Unified configuration management for Python applications. Define your configuration schema once, use it everywhere.
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## Features
@@ -13,7 +13,7 @@ Unified configuration management for Python applications. Define your configurat
 - **📦 TOML Configuration** - Load schema from `pyproject.toml` for cleaner code
 
 ## Requirements
-- Python >= 3.8
+- Python >= 3.10
 
 ## Installation
 ```bash

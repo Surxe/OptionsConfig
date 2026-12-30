@@ -53,7 +53,20 @@ Supported falsy values: `no`, `false`, `f`, `n`, `0`
 
 ## Root Options Auto-True Behavior
 
-If an option is a **root option** (other options depend on it) and NO root options are explicitly set via CLI args or environment variables, ALL root options default to `True`.
+If an option is a **root option** (other options depend on it) and NO root options are explicitly set via CLI args or environment variables, ALL root options default to `True`, overriding their schema `default`.
+
+To have unset root options use their schema `default` instead, turn this off in `pyproject.toml`:
+
+```toml
+[tool.optionsconfig]
+default_all_root_options = false  # must be an unquoted boolean, defaults to true
+```
+
+or in code, which takes precedence over `pyproject.toml`:
+
+```python
+options = init_options(args=args, default_all_root_options=False)
+```
 
 ## See Also
 

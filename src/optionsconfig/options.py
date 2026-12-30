@@ -10,6 +10,7 @@ from typing import Literal, get_origin, get_args
 from pathlib import Path
 from loguru import logger
 
+from .config import get_config_bool, get_config_path
 from .schema import get_schema
 
 def setup_logging(log_file: str | Path | None = None, log_level: str = "DEBUG", delete_existing: bool = False) -> Path:
@@ -29,7 +30,7 @@ def setup_logging(log_file: str | Path | None = None, log_level: str = "DEBUG", 
         log_path = Path(log_file)
     else:
         # Try to load from config
-        config_path = _load_log_file_from_config()
+        config_path = get_config_path('log_file')
         if config_path:
             log_path = config_path
         else:
@@ -82,40 +83,24 @@ def setup_logging(log_file: str | Path | None = None, log_level: str = "DEBUG", 
     return log_path
 
 
-def _load_log_file_from_config() -> Path | None:
-    """Load log file path from pyproject.toml."""
-    try:
-        import tomllib
-    except ImportError:
-        try:
-            import tomli as tomllib
-        except ImportError:
-            # Python < 3.11 and tomli not installed, skip this method
-            return None
-    
-    config_file = Path('pyproject.toml')
-    if not config_file.exists():
-        return None
-    
-    try:
-        with open(config_file, 'rb') as f:
-            config = tomllib.load(f)
-        
-        log_file_path = config.get('tool', {}).get('optionsconfig', {}).get('log_file')
-        if log_file_path:
-            return Path(log_file_path)
-    except Exception:
-        # If any error occurs reading config, return None
-        pass
-    
-    return None
-
-
 class Options:
     """
     A class to hold options for the application.
     """
-    def __init__(self, args: Namespace | None = None, schema: dict | None = None, log_file: str | Path | None = None, setup_logger: bool = True):
+    def __init__(self, args: Namespace | None = None, schema: dict | None = None, log_file: str | Path | None = None, setup_logger: bool = True, default_all_root_options: bool | None = None):
+        """
+        Args:
+            args: Parsed command line arguments
+            schema: The OPTIONS_SCHEMA dictionary. If None, loads from pyproject.toml configuration.
+            log_file: Path to log file. If None, will check pyproject.toml or use default.
+            setup_logger: Whether to set up logging
+            default_all_root_options: Whether to turn every root option on when none are explicitly set.
+                                      If False, unset root options use their schema default.
+                                      If None, will check pyproject.toml or use True.
+        """
+        if default_all_root_options is not None and not isinstance(default_all_root_options, bool):
+            raise ValueError(f"default_all_root_options must be True, False or None, got {default_all_root_options!r}")
+
         # Load .env from current working directory (user's project root)
         # This must be called here (not at module level) to ensure it loads from the
         # user's project directory, not from where OptionsConfig is installed
@@ -160,8 +145,11 @@ class Options:
             if is_root:
                 self.root_options.append(option_name)
 
+        if default_all_root_options is None:
+            default_all_root_options = get_config_bool('default_all_root_options', default=True)
+
         # Process the schema to set all attributes
-        options = self._process_schema(self.schema, args_dict)
+        options = self._process_schema(self.schema, args_dict, default_all_root_options)
 
         # Set attributes dynamically using lowercase underscore format
         for key, value in options.items():
@@ -179,7 +167,7 @@ class Options:
         
         self.log()
 
-    def _process_schema(self, schema: dict, args_dict: dict) -> dict:
+    def _process_schema(self, schema: dict, args_dict: dict, default_all_root_options: bool = True) -> dict:
         """Process the option schema, env options, and args to get the combined options."""
 
         options = {}
@@ -219,6 +207,9 @@ class Options:
             
             # Store
             options[option_name] = value
+
+        if not default_all_root_options:
+            return options
 
         # If none of the root options have been explicitly set (from args or env), default all to true for ease of use
         # Check if any root option was explicitly provided (not just defaulted from schema)
@@ -288,9 +279,9 @@ class Options:
 
 
 # Helper to initialize OPTIONS with direct args if available
-def init_options(args: Namespace | None = None, schema: dict | None = None, log_file: str | Path | None = None, setup_logger: bool = True) -> Options:
+def init_options(args: Namespace | None = None, schema: dict | None = None, log_file: str | Path | None = None, setup_logger: bool = True, default_all_root_options: bool | None = None) -> Options:
     global OPTIONS
-    OPTIONS = Options(args=args, schema=schema, log_file=log_file, setup_logger=setup_logger)
+    OPTIONS = Options(args=args, schema=schema, log_file=log_file, setup_logger=setup_logger, default_all_root_options=default_all_root_options)
     return OPTIONS
 
 

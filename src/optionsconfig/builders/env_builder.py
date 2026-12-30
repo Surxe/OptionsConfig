@@ -13,6 +13,7 @@ from typing import Dict, Any
 # Add parent directory to path to allow importing from src
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
+from optionsconfig.config import get_config_path
 from optionsconfig.schema import get_schema
 
 class EnvBuilder:
@@ -61,41 +62,13 @@ class EnvBuilder:
             return Path(env_example_path)
         
         # 2. Configuration file (pyproject.toml)
-        config_path = self._load_path_from_config()
+        config_path = get_config_path('env_example_path')
         if config_path:
             return config_path
         
         # 3. Default location
         return Path(__file__).parent.parent.parent.parent / ".env.example"
     
-    def _load_path_from_config(self) -> Path | None:
-        """Load env example file path from pyproject.toml."""
-        try:
-            import tomllib
-        except ImportError:
-            try:
-                import tomli as tomllib
-            except ImportError:
-                # Python < 3.11 and tomli not installed, skip this method
-                return None
-        
-        config_file = Path('pyproject.toml')
-        if not config_file.exists():
-            return None
-        
-        try:
-            with open(config_file, 'rb') as f:
-                config = tomllib.load(f)
-            
-            env_path = config.get('tool', {}).get('optionsconfig', {}).get('env_example_path')
-            if env_path:
-                return Path(env_path)
-        except Exception:
-            # If any error occurs reading config, return None
-            pass
-        
-        return None
-
     def _generate_env_example(self) -> str:
         """Generate .env.example content from schema."""
         # Header

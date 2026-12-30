@@ -1,0 +1,13 @@
+# A stand-in for a real project that depends on optionsconfig. Only used by tests/e2e.
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fakeapp"
+version = "0.0.1"
+dependencies = ["optionsconfig"]
+
+[project.scripts]
+fakeapp = "fakeapp.cli:main"
+fakeapp-docs = "fakeapp.cli:build_docs"

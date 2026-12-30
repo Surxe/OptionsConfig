@@ -7,7 +7,7 @@ name = "optionsconfig"
 version = "0.5.0"
 description = "Unified configuration management for environment variables, CLI arguments, and documentation"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = [
     "python-dotenv>=0.19.0",
@@ -40,6 +40,10 @@ toml = [
 # Optional: Specify custom path for log file
 # If not set, defaults to src/optionsconfig/logs/default.log
 # log_file = "logs/app.log"
+
+# Optional: Whether to turn every root option on when none are explicitly set
+# If not set, defaults to true. If false, unset root options use their schema default
+# default_all_root_options = false
 
 [project.urls]
 Homepage = "https://github.com/Surxe/OptionsConfig"
