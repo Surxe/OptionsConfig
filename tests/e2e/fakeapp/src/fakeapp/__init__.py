@@ -1,0 +1,1 @@
+"""Fake consumer of optionsconfig."""
