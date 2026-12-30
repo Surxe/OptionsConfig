@@ -7,7 +7,7 @@ name = "optionsconfig"
 version = "0.5.0"
 description = "Unified configuration management for environment variables, CLI arguments, and documentation"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = [
     "python-dotenv>=0.19.0",
