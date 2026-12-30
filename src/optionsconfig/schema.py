@@ -1,5 +1,6 @@
 from typing import TypedDict, List, Optional, Any
-from pathlib import Path
+
+from .config import load_tool_config
 
 
 class OptionDefinition(TypedDict, total=False):
@@ -61,31 +62,15 @@ def get_schema(schema: dict | None = None) -> dict:
 
 def _load_schema_from_config() -> dict | None:
     """Load schema module path from pyproject.toml."""
-    try:
-        import tomllib
-    except ImportError:
-        try:
-            import tomli as tomllib
-        except ImportError:
-            # Python < 3.11 and tomli not installed, skip this method
-            return None
-    
-    config_file = Path('pyproject.toml')
-    if not config_file.exists():
+    schema_module = load_tool_config(strict=True).get('schema_module')
+    if not schema_module:
         return None
-    
+
     try:
-        with open(config_file, 'rb') as f:
-            config = tomllib.load(f)
-        
-        schema_module = config.get('tool', {}).get('optionsconfig', {}).get('schema_module')
-        if schema_module:
-            module = __import__(schema_module, fromlist=['OPTIONS_SCHEMA'])
-            return module.OPTIONS_SCHEMA
+        module = __import__(schema_module, fromlist=['OPTIONS_SCHEMA'])
     except ImportError as e:
         raise ImportError(f"Could not import schema module '{schema_module}': {e}")
-    
-    return None
+    return module.OPTIONS_SCHEMA
 
 
 def load_schema() -> dict | None:

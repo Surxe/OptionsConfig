@@ -41,6 +41,10 @@ toml = [
 # If not set, defaults to src/optionsconfig/logs/default.log
 # log_file = "logs/app.log"
 
+# Optional: Whether to turn every root option on when none are explicitly set
+# If not set, defaults to true. If false, unset root options use their schema default
+# default_all_root_options = false
+
 [project.urls]
 Homepage = "https://github.com/Surxe/OptionsConfig"
 Repository = "https://github.com/Surxe/OptionsConfig"
